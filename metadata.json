@@ -1,0 +1,7 @@
+{
+  "name": "DROID Studio",
+  "description": "A professional-grade mobile recording studio and podcasting platform. Features multi-track studio recording with beat synchronization and AI-enhanced podcast mode with advanced noise suppression.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
