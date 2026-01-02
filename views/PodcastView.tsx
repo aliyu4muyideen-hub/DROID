@@ -1,9 +1,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { AudioSettings, RecordingState } from '../types';
+import { AudioSettings, RecordingState, AppMode } from '../types';
 import { audioEngine } from '../services/audioEngine';
 import Visualizer from '../components/Visualizer';
 import { getProductionAdvice } from '../services/geminiService';
+import { storageService } from '../services/storageService';
 
 interface PodcastViewProps {
   settings: AudioSettings;
@@ -46,16 +47,13 @@ const PodcastView: React.FC<PodcastViewProps> = ({ settings }) => {
   };
 
   const stopPodcastRecording = async () => {
+    const finalDuration = recordingState.elapsedTime;
     if (timerRef.current) clearInterval(timerRef.current);
     const blob = await audioEngine.stopRecording();
-    setRecordingState({ isRecording: false, elapsedTime: 0, isPaused: false });
+    storageService.saveRecording(blob, finalDuration, AppMode.PODCAST, 'Podcast_Session');
     
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `DROID_Podcast_${Date.now()}.webm`;
-    a.click();
-    alert("Podcast recording exported.");
+    setRecordingState({ isRecording: false, elapsedTime: 0, isPaused: false });
+    alert("Podcast saved to Vault!");
   };
 
   const formatTime = (seconds: number) => {

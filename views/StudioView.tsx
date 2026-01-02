@@ -1,9 +1,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { AudioSettings, RecordingState } from '../types';
+import { AudioSettings, RecordingState, AppMode } from '../types';
 import { audioEngine } from '../services/audioEngine';
 import Visualizer from '../components/Visualizer';
 import { getProductionAdvice } from '../services/geminiService';
+import { storageService } from '../services/storageService';
 
 interface StudioViewProps {
   settings: AudioSettings;
@@ -80,6 +81,7 @@ const StudioView: React.FC<StudioViewProps> = ({ settings }) => {
   };
 
   const stopStudioRecording = async () => {
+    const finalDuration = recordingState.elapsedTime;
     if (timerRef.current) clearInterval(timerRef.current);
     if (audioRef.current) {
       audioRef.current.pause();
@@ -87,15 +89,10 @@ const StudioView: React.FC<StudioViewProps> = ({ settings }) => {
     }
     
     const blob = await audioEngine.stopRecording();
-    setRecordingState({ isRecording: false, elapsedTime: 0, isPaused: false });
+    storageService.saveRecording(blob, finalDuration, AppMode.STUDIO, 'Vocal_Take');
     
-    // In a real app, we'd save this blob
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `DROID_Studio_${Date.now()}.webm`;
-    // a.click(); // Optional auto-download
-    alert("Recording saved to memory. (Vocal track only)");
+    setRecordingState({ isRecording: false, elapsedTime: 0, isPaused: false });
+    alert("Vocal take saved to Vault!");
   };
 
   const formatTime = (seconds: number) => {

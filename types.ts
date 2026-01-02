@@ -3,6 +3,7 @@ export enum AppMode {
   HOME = 'HOME',
   STUDIO = 'STUDIO',
   PODCAST = 'PODCAST',
+  CONVERSATION = 'CONVERSATION',
   SETTINGS = 'SETTINGS'
 }
 
@@ -13,6 +14,16 @@ export interface AudioTrack {
   url: string;
   type: 'vocal' | 'beat';
   duration: number;
+}
+
+export interface SavedRecording {
+  id: string;
+  name: string;
+  url: string;
+  timestamp: number;
+  duration: number;
+  mode: AppMode;
+  size: number;
 }
 
 export interface RecordingState {
